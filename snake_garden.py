@@ -33,3 +33,34 @@ from collections import deque
 
 import pygame
 
+# --------------------------------------------------------------------------- #
+#  Layout & constants
+# --------------------------------------------------------------------------- #
+CELL = 25                       # size of one snake grid cell, in pixels
+GRID_COLS = 24                  # snake board width, in cells
+GRID_ROWS = 16                  # snake board height, in cells
+
+BOARD_W = CELL * GRID_COLS      # 600
+BOARD_H = CELL * GRID_ROWS      # 400
+GARDEN_H = 300                  # height of the garden area on top
+
+WIDTH = BOARD_W                 # 600
+HEIGHT = GARDEN_H + BOARD_H     # 700
+BOARD_TOP = GARDEN_H            # y where the snake board begins
+
+FPS = 60
+
+# How quickly the snake steps, in milliseconds, and how it speeds up with score.
+MOVE_MS_BASE = 135
+MOVE_MS_MIN = 70
+MOVE_MS_PER_APPLE = 3
+
+# Garden progression.
+APPLES_PER_TIME_ADVANCE = 3     # advance the time-of-day every N apples
+
+# Directions (grid deltas).
+UP = (0, -1)
+DOWN = (0, 1)
+LEFT = (-1, 0)
+RIGHT = (1, 0)
+
