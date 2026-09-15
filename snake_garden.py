@@ -64,3 +64,21 @@ DOWN = (0, 1)
 LEFT = (-1, 0)
 RIGHT = (1, 0)
 
+# Snake colours.
+SNAKE_BODY = (38, 96, 168)
+SNAKE_BELLY = (96, 158, 226)
+SNAKE_HEAD = (30, 78, 142)
+EYE_WHITE = (245, 248, 255)
+EYE_DARK = (20, 28, 44)
+
+# Apple colours.
+APPLE_RED = (224, 60, 66)
+APPLE_DARK = (170, 36, 46)
+APPLE_LEAF = (76, 175, 80)
+APPLE_STEM = (110, 70, 40)
+
+# Snake board checkerboard greens.
+BOARD_LIGHT = (172, 214, 96)
+BOARD_DARK = (162, 208, 86)
+BOARD_EDGE = (70, 110, 50)
+
