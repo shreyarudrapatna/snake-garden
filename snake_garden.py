@@ -101,3 +101,32 @@ BUTTERFLY_PALETTE = [
     (255, 205, 70),
 ]
 
+# Time-of-day themes.  ``day_phase`` eases between consecutive themes, so the
+# whole scene cross-fades smoothly as time advances.
+THEMES = [
+    {  # 0 - Dawn
+        "sky_top": (150, 178, 224), "sky_bot": (255, 206, 180),
+        "hill_back": (150, 180, 140), "hill_front": (110, 162, 110),
+        "ground": (96, 142, 96), "sun": (255, 222, 172),
+        "glow": (255, 200, 150), "cloud": (255, 240, 238),
+    },
+    {  # 1 - Day
+        "sky_top": (92, 162, 234), "sky_bot": (176, 216, 246),
+        "hill_back": (122, 192, 122), "hill_front": (80, 172, 92),
+        "ground": (70, 152, 82), "sun": (255, 240, 150),
+        "glow": (255, 245, 180), "cloud": (255, 255, 255),
+    },
+    {  # 2 - Sunset
+        "sky_top": (74, 92, 162), "sky_bot": (255, 150, 92),
+        "hill_back": (112, 110, 132), "hill_front": (92, 100, 112),
+        "ground": (82, 90, 102), "sun": (255, 132, 82),
+        "glow": (255, 162, 92), "cloud": (255, 200, 188),
+    },
+    {  # 3 - Night
+        "sky_top": (14, 20, 50), "sky_bot": (40, 50, 96),
+        "hill_back": (36, 46, 72), "hill_front": (28, 36, 58),
+        "ground": (24, 32, 50), "sun": (236, 240, 220),
+        "glow": (200, 210, 230), "cloud": (120, 130, 162),
+    },
+]
+
