@@ -130,3 +130,47 @@ THEMES = [
     },
 ]
 
+# --------------------------------------------------------------------------- #
+#  Small helpers
+# --------------------------------------------------------------------------- #
+
+
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
+def lerp_color(c1, c2, t):
+    return (
+        int(round(lerp(c1[0], c2[0], t))),
+        int(round(lerp(c1[1], c2[1], t))),
+        int(round(lerp(c1[2], c2[2], t))),
+    )
+
+
+def clampi(v, lo, hi):
+    return max(lo, min(hi, v))
+
+
+def scale_color(c, f):
+    """Multiply a colour's brightness by ``f`` (clamped to 0..255)."""
+    return (clampi(int(c[0] * f), 0, 255),
+            clampi(int(c[1] * f), 0, 255),
+            clampi(int(c[2] * f), 0, 255))
+
+
+def opposite(d):
+    return (-d[0], -d[1])
+
+
+def draw_glow(surface, center, radius, color, layers=10, max_alpha=120):
+    """Blit a soft radial glow centred on ``center``."""
+    size = radius * 2
+    glow = pygame.Surface((size, size), pygame.SRCALPHA)
+    for i in range(layers, 0, -1):
+        r = int(radius * i / layers)
+        a = int(max_alpha * (1 - i / layers) ** 1.6) + 4
+        pygame.draw.circle(glow, (*color, a), (radius, radius), r)
+    surface.blit(glow, (center[0] - radius, center[1] - radius),
+                 special_flags=pygame.BLEND_PREMULTIPLIED if False else 0)
+
+
