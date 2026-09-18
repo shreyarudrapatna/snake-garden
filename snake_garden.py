@@ -174,3 +174,76 @@ def draw_glow(surface, center, radius, color, layers=10, max_alpha=120):
                  special_flags=pygame.BLEND_PREMULTIPLIED if False else 0)
 
 
+# --------------------------------------------------------------------------- #
+#  Garden
+# --------------------------------------------------------------------------- #
+
+
+class Flower:
+    """A single flower that pops up and grows when planted."""
+
+    __slots__ = ("x", "base_y", "kind", "color", "size", "scale", "phase")
+
+    def __init__(self, x, base_y):
+        self.x = x
+        self.base_y = base_y
+        self.kind = random.randint(0, 2)
+        self.color = random.choice(FLOWER_PALETTE)
+        # Flowers nearer the bottom read as "closer", so make them a touch bigger.
+        depth = (base_y - (GARDEN_H - 80)) / 80.0
+        self.size = lerp(0.75, 1.25, clampi(depth, 0.0, 1.0)) * random.uniform(0.9, 1.1)
+        self.scale = 0.0                      # animates 0 -> 1 when planted
+        self.phase = random.uniform(0, math.tau)
+
+    def update(self, dt):
+        if self.scale < 1.0:
+            self.scale = min(1.0, self.scale + dt * 2.4)
+
+    def draw(self, surf, t, daylight):
+        s = self.size * (self.scale * (1.05 - 0.05 * self.scale))  # tiny overshoot
+        if s <= 0.01:
+            return
+        sway = math.sin(t * 1.5 + self.phase) * 2.0 * s
+        stem_h = 26 * s
+        bx = self.x + sway
+        by = self.base_y - stem_h
+        col = scale_color(self.color, daylight)
+        stem_col = scale_color((70, 150, 70), daylight)
+
+        # Stem.
+        pygame.draw.line(surf, stem_col, (self.x, self.base_y), (bx, by),
+                         max(1, int(round(3 * s))))
+        # A leaf on the stem.
+        leaf_y = self.base_y - stem_h * 0.45
+        leaf_x = self.x + sway * 0.4
+        lr = pygame.Rect(0, 0, 12 * s, 6 * s)
+        lr.center = (leaf_x + 6 * s, leaf_y)
+        pygame.draw.ellipse(surf, stem_col, lr)
+
+        if self.kind == 1:                    # tulip-style cup
+            cup = pygame.Rect(0, 0, 16 * s, 18 * s)
+            cup.center = (bx, by)
+            pygame.draw.ellipse(surf, col, cup)
+            pygame.draw.ellipse(surf, scale_color(self.color, daylight * 0.82),
+                                pygame.Rect(cup.left, cup.top, 16 * s, 9 * s))
+        else:                                  # daisy / five-petal
+            n = 8 if self.kind == 0 else 5
+            pr = 7 * s
+            dist = 8 * s
+            for i in range(n):
+                ang = self.phase + i * math.tau / n
+                px = bx + math.cos(ang) * dist
+                py = by + math.sin(ang) * dist
+                if self.kind == 0:
+                    petal = pygame.Rect(0, 0, pr * 1.5, pr * 0.9)
+                    petal.center = (px, py)
+                    pygame.draw.ellipse(surf, col, petal)
+                else:
+                    pygame.draw.circle(surf, col, (int(px), int(py)), int(pr))
+            center_col = ((255, 210, 70) if self.kind == 0
+                          else scale_color(self.color, daylight * 0.6))
+            pygame.draw.circle(surf, scale_color(center_col, daylight)
+                               if self.kind == 0 else center_col,
+                               (int(bx), int(by)), int(4.5 * s))
+
+
