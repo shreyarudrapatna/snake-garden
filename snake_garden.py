@@ -247,3 +247,47 @@ class Flower:
                                (int(bx), int(by)), int(4.5 * s))
 
 
+class Butterfly:
+    """A butterfly that wanders the garden with flapping wings."""
+
+    __slots__ = ("x", "y", "vx", "vy", "color", "phase", "flap", "born")
+
+    def __init__(self):
+        self.x = random.uniform(40, WIDTH - 40)
+        self.y = random.uniform(40, GARDEN_H - 110)
+        self.vx = random.choice([-1, 1]) * random.uniform(22, 40)
+        self.vy = random.uniform(8, 16)
+        self.color = random.choice(BUTTERFLY_PALETTE)
+        self.phase = random.uniform(0, math.tau)
+        self.flap = random.uniform(9, 13)
+        self.born = 0.0
+
+    def update(self, dt, t):
+        self.born = min(1.0, self.born + dt * 1.5)
+        self.x += self.vx * dt
+        self.y += math.sin(t * 1.3 + self.phase) * 14 * dt + self.vy * dt * 0.2
+        if self.x < 30 or self.x > WIDTH - 30:
+            self.vx *= -1
+            self.x = clampi(self.x, 30, WIDTH - 30)
+        if self.y < 30:
+            self.vy = abs(self.vy)
+        if self.y > GARDEN_H - 80:
+            self.vy = -abs(self.vy)
+        self.y = clampi(self.y, 30, GARDEN_H - 70)
+
+    def draw(self, surf, t, daylight):
+        flap = abs(math.sin(t * self.flap + self.phase))
+        w = (3 + 7 * flap) * self.born
+        col = scale_color(self.color, daylight)
+        dark = scale_color(self.color, daylight * 0.7)
+        cx, cy = self.x, self.y
+        facing = 1 if self.vx >= 0 else -1
+        for dy, h in ((-3, 7), (4, 6)):       # upper & lower wing pairs
+            for side in (-1, 1):
+                wing = pygame.Rect(0, 0, w, h * self.born)
+                wing.center = (cx + side * facing * w * 0.55, cy + dy * self.born)
+                pygame.draw.ellipse(surf, col if dy < 0 else dark, wing)
+        pygame.draw.line(surf, (40, 36, 50), (cx, cy - 5 * self.born),
+                         (cx, cy + 5 * self.born), 2)
+
+
