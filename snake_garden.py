@@ -291,3 +291,76 @@ class Butterfly:
                          (cx, cy + 5 * self.born), 2)
 
 
+class Garden:
+    """The living scene drawn in the top half of the window."""
+
+    def __init__(self):
+        self.day_phase = 0.0          # current (eased) position in THEMES
+        self.target_phase = 0.0       # where we're heading
+        self.flowers = []
+        self.butterflies = []
+        self.t = 0.0                  # seconds elapsed, for animation
+
+        # Pre-build rolling-hill silhouettes (shape is constant; colour changes).
+        self.hill_back = self._make_hill(0.56, 18, 1.3, 0.4)
+        self.hill_front = self._make_hill(0.72, 14, 1.0, 2.1)
+
+        # Drifting clouds.
+        self.clouds = []
+        for _ in range(4):
+            self.clouds.append({
+                "x": random.uniform(0, WIDTH),
+                "y": random.uniform(28, 100),
+                "spd": random.uniform(6, 14),
+                "scl": random.uniform(0.7, 1.25),
+            })
+
+        # Two trees that grow as the score climbs.
+        self.trees = [
+            {"x": 118, "base": GARDEN_H * 0.60, "grow": 0.0, "seed": 0.0},
+            {"x": 474, "base": GARDEN_H * 0.58, "grow": 0.0, "seed": 1.4},
+        ]
+        self.tree_target = 0.45
+
+        # Twinkling star field (only visible at night).
+        self.star_surf = pygame.Surface((WIDTH, GARDEN_H), pygame.SRCALPHA)
+        for _ in range(70):
+            sx = random.randint(0, WIDTH)
+            sy = random.randint(8, 150)
+            sr = random.choice([1, 1, 1, 2])
+            b = random.randint(180, 255)
+            pygame.draw.circle(self.star_surf, (b, b, 240, b), (sx, sy), sr)
+
+        self._grad_surf = None
+        self._grad_cached_phase = -999.0
+
+        # Plant a few flowers so the garden never starts barren.
+        for _ in range(3):
+            self._plant_flower(grown=True)
+
+    # -- construction helpers ------------------------------------------------ #
+
+    def _make_hill(self, baseline_frac, amp, cycles, phase):
+        pts = []
+        steps = 26
+        base = GARDEN_H * baseline_frac
+        for i in range(steps + 1):
+            x = WIDTH * i / steps
+            y = base + math.sin(i / steps * math.pi * 2 * cycles + phase) * amp
+            pts.append((x, y))
+        pts.append((WIDTH, GARDEN_H))
+        pts.append((0, GARDEN_H))
+        return pts
+
+    def _plant_flower(self, grown=False):
+        x = random.uniform(16, WIDTH - 16)
+        base_y = random.uniform(GARDEN_H - 70, GARDEN_H - 12)
+        f = Flower(x, base_y)
+        if grown:
+            f.scale = 1.0
+        self.flowers.append(f)
+        # Keep the flower bed from getting too crowded.
+        if len(self.flowers) > 44:
+            self.flowers.pop(0)
+
+    # -- gameplay hooks ------------------------------------------------------ #
