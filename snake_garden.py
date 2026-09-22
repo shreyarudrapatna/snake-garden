@@ -388,3 +388,24 @@ class Garden:
         frac = p - math.floor(p)
         return lerp_color(THEMES[i0][key], THEMES[i1][key], frac)
 
+    # -- update -------------------------------------------------------------- #
+
+    def update(self, dt):
+        self.t += dt
+        # Ease day_phase toward its target for a smooth cross-fade.
+        if abs(self.target_phase - self.day_phase) > 1e-4:
+            self.day_phase += (self.target_phase - self.day_phase) * min(1.0, dt * 1.3)
+        for f in self.flowers:
+            f.update(dt)
+        for b in self.butterflies:
+            b.update(dt, self.t)
+        for c in self.clouds:
+            c["x"] += c["spd"] * dt
+            if c["x"] - 60 * c["scl"] > WIDTH:
+                c["x"] = -60 * c["scl"]
+                c["y"] = random.uniform(28, 100)
+        for tr in self.trees:
+            if tr["grow"] < self.tree_target:
+                tr["grow"] = min(self.tree_target, tr["grow"] + dt * 0.4)
+
+    # -- drawing ------------------------------------------------------------- #
