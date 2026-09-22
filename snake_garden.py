@@ -364,3 +364,27 @@ class Garden:
             self.flowers.pop(0)
 
     # -- gameplay hooks ------------------------------------------------------ #
+
+    def on_apple(self, score):
+        """Called every time the snake eats an apple."""
+        self._plant_flower()
+        if score % APPLES_PER_TIME_ADVANCE == 0:
+            self.target_phase += 1.0
+            self.tree_target = min(1.0, self.tree_target + 0.12)
+        # Occasionally release a butterfly (capped so it stays tasteful).
+        if score >= 2 and score % 4 == 0 and len(self.butterflies) < 6:
+            self.butterflies.append(Butterfly())
+
+    def night_amount(self):
+        """How "night" it currently is, 0..1 (peaks on the Night theme)."""
+        p = self.day_phase % 4.0
+        dist = min(abs(p - 3.0), abs(p - 3.0 + 4.0), abs(p - 3.0 - 4.0))
+        return clampi(1.0 - dist, 0.0, 1.0)
+
+    def theme_color(self, key):
+        p = self.day_phase % len(THEMES)
+        i0 = int(math.floor(p)) % len(THEMES)
+        i1 = (i0 + 1) % len(THEMES)
+        frac = p - math.floor(p)
+        return lerp_color(THEMES[i0][key], THEMES[i1][key], frac)
+
