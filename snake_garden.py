@@ -409,3 +409,23 @@ class Garden:
                 tr["grow"] = min(self.tree_target, tr["grow"] + dt * 0.4)
 
     # -- drawing ------------------------------------------------------------- #
+
+    def _sky_surface(self):
+        if (self._grad_surf is not None
+                and abs(self.day_phase - self._grad_cached_phase) < 0.004):
+            return self._grad_surf
+        top = self.theme_color("sky_top")
+        bot = self.theme_color("sky_bot")
+        surf = pygame.Surface((WIDTH, GARDEN_H))
+        for y in range(GARDEN_H):
+            surf.fill(lerp_color(top, bot, y / GARDEN_H), (0, y, WIDTH, 1))
+        self._grad_surf = surf
+        self._grad_cached_phase = self.day_phase
+        return surf
+
+    def _draw_cloud(self, surf, cx, cy, scl, color):
+        for dx, dy, r in ((-20, 4, 16), (0, -4, 22), (22, 4, 17), (4, 8, 20)):
+            pygame.draw.circle(surf, color,
+                               (int(cx + dx * scl), int(cy + dy * scl)),
+                               int(r * scl))
+
