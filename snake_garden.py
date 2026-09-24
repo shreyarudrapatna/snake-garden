@@ -429,3 +429,22 @@ class Garden:
                                (int(cx + dx * scl), int(cy + dy * scl)),
                                int(r * scl))
 
+    def _draw_tree(self, surf, tr, daylight):
+        g = tr["grow"]
+        if g <= 0.01:
+            return
+        h = 70 * g
+        trunk_w = max(3, int(8 * g))
+        x = tr["x"]
+        base = tr["base"]
+        sway = math.sin(self.t * 0.9 + tr["seed"]) * 3 * g
+        top_y = base - h
+        trunk_col = scale_color((110, 78, 52), daylight)
+        pygame.draw.line(surf, trunk_col, (x, base), (x + sway, top_y), trunk_w)
+        leaf = scale_color((66, 150, 78), daylight)
+        leaf_d = scale_color((52, 128, 66), daylight)
+        cx = x + sway
+        for dx, dy, r in ((0, 0, 26), (-16, 8, 18), (16, 8, 18), (0, 16, 20)):
+            pygame.draw.circle(surf, leaf_d if dy > 0 else leaf,
+                               (int(cx + dx * g), int(top_y + dy * g)), int(r * g))
+
