@@ -448,3 +448,58 @@ class Garden:
             pygame.draw.circle(surf, leaf_d if dy > 0 else leaf,
                                (int(cx + dx * g), int(top_y + dy * g)), int(r * g))
 
+    def draw(self, surf):
+        daylight = 1.0 - 0.45 * self.night_amount()
+
+        # Sky.
+        surf.blit(self._sky_surface(), (0, 0))
+
+        # Stars (night only).
+        na = self.night_amount()
+        if na > 0.02:
+            twinkle = 0.82 + 0.18 * math.sin(self.t * 2.0)
+            self.star_surf.set_alpha(int(255 * na * twinkle))
+            surf.blit(self.star_surf, (0, 0))
+
+        # Sun / moon travelling along an arc.
+        a = (self.day_phase % 4.0) / 4.0 * math.pi
+        body_x = lerp(WIDTH * 0.12, WIDTH * 0.88, a / math.pi)
+        body_y = GARDEN_H * 0.66 - math.sin(a) * (GARDEN_H * 0.5)
+        glow = self.theme_color("glow")
+        sun = self.theme_color("sun")
+        draw_glow(surf, (body_x, body_y), 52, glow, max_alpha=110)
+        pygame.draw.circle(surf, sun, (int(body_x), int(body_y)), 22)
+        if na > 0.45:                          # craters on the moon
+            cm = scale_color(sun, 0.86)
+            for dx, dy, r in ((-6, -4, 4), (5, 2, 5), (-2, 7, 3)):
+                pygame.draw.circle(surf, cm, (int(body_x + dx), int(body_y + dy)), r)
+
+        # Clouds.
+        cloud_col = self.theme_color("cloud")
+        for c in self.clouds:
+            self._draw_cloud(surf, c["x"], c["y"], c["scl"], cloud_col)
+
+        # Hills (back then front) for depth.
+        pygame.draw.polygon(surf, self.theme_color("hill_back"), self.hill_back)
+        for tr in self.trees:
+            self._draw_tree(surf, tr, daylight)
+        pygame.draw.polygon(surf, self.theme_color("hill_front"), self.hill_front)
+
+        # Ground strip the flowers stand on.
+        ground = self.theme_color("ground")
+        pygame.draw.rect(surf, ground, (0, GARDEN_H - 26, WIDTH, 26))
+        blade = scale_color(ground, 0.8)
+        for gx in range(0, WIDTH, 14):
+            sway = math.sin(self.t * 1.4 + gx) * 2
+            pygame.draw.line(surf, blade, (gx, GARDEN_H - 6),
+                             (gx + sway, GARDEN_H - 16), 2)
+
+        # Flowers, drawn back-to-front so nearer ones overlap correctly.
+        for f in sorted(self.flowers, key=lambda fl: fl.base_y):
+            f.draw(surf, self.t, daylight)
+
+        # Butterflies flutter in front of everything.
+        for b in self.butterflies:
+            b.draw(surf, self.t, daylight)
+
+
