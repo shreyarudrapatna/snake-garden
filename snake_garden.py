@@ -503,3 +503,63 @@ class Garden:
             b.draw(surf, self.t, daylight)
 
 
+# --------------------------------------------------------------------------- #
+#  Snake
+# --------------------------------------------------------------------------- #
+
+
+class Snake:
+    def __init__(self):
+        cy = GRID_ROWS // 2
+        self.body = deque([(4, cy), (3, cy), (2, cy)])   # head is body[0]
+        self.dir = RIGHT
+        self.queue = deque()                              # buffered turns
+        self.grow_pending = 0
+        self.alive = True
+
+    def head(self):
+        return self.body[0]
+
+    def turn(self, nd):
+        # Validate against the last queued (or current) heading to avoid 180s
+        # and to allow a quick two-step turn to register correctly.
+        last = self.queue[-1] if self.queue else self.dir
+        if nd == last or nd == opposite(last):
+            return
+        if len(self.queue) < 2:
+            self.queue.append(nd)
+
+    def step(self, apple):
+        """Advance one cell.  Returns True if the apple was eaten."""
+        if self.queue:
+            self.dir = self.queue.popleft()
+        hx, hy = self.body[0]
+        nx, ny = hx + self.dir[0], hy + self.dir[1]
+        new_head = (nx, ny)
+
+        # Wall collision.
+        if not (0 <= nx < GRID_COLS and 0 <= ny < GRID_ROWS):
+            self.alive = False
+            return False
+
+        ate = (new_head == apple)
+        growing = ate or self.grow_pending > 0
+        # Self collision.  When not growing, the tail cell frees up as the snake
+        # moves, so it's a safe square to enter; exclude it from the check.
+        collide_cells = set(self.body)
+        if not growing:
+            collide_cells.discard(self.body[-1])
+        if new_head in collide_cells:
+            self.alive = False
+            return False
+
+        self.body.appendleft(new_head)
+        if ate:
+            self.grow_pending += 1
+        if self.grow_pending > 0:
+            self.grow_pending -= 1
+        else:
+            self.body.pop()
+        return ate
+
+    # -- drawing ------------------------------------------------------------- #
