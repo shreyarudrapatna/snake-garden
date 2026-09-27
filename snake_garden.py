@@ -563,3 +563,39 @@ class Snake:
         return ate
 
     # -- drawing ------------------------------------------------------------- #
+
+    def draw(self, surf):
+        n = len(self.body)
+        for i, (gx, gy) in enumerate(self.body):
+            x = gx * CELL
+            y = BOARD_TOP + gy * CELL
+            rect = pygame.Rect(x + 1, y + 1, CELL - 2, CELL - 2)
+            if i == 0:
+                self._draw_head(surf, rect)
+            else:
+                fade = 1.0 - 0.35 * (i / max(1, n))
+                pygame.draw.rect(surf, scale_color(SNAKE_BODY, fade), rect,
+                                 border_radius=8)
+                belly = rect.inflate(-CELL * 0.42, -CELL * 0.42)
+                pygame.draw.rect(surf, scale_color(SNAKE_BELLY, fade), belly,
+                                 border_radius=6)
+
+    def _draw_head(self, surf, rect):
+        pygame.draw.rect(surf, SNAKE_HEAD, rect, border_radius=9)
+        # Eyes, placed toward the direction of travel.
+        dx, dy = self.dir
+        cx, cy = rect.center
+        perp = (-dy, dx)
+        fwd = (dx, dy)
+        eye_off = CELL * 0.20
+        fwd_off = CELL * 0.16
+        pupil = CELL * 0.07
+        for side in (-1, 1):
+            ex = cx + perp[0] * eye_off * side + fwd[0] * fwd_off
+            ey = cy + perp[1] * eye_off * side + fwd[1] * fwd_off
+            pygame.draw.circle(surf, EYE_WHITE, (int(ex), int(ey)), int(CELL * 0.13))
+            pygame.draw.circle(surf, EYE_DARK,
+                               (int(ex + fwd[0] * pupil), int(ey + fwd[1] * pupil)),
+                               int(CELL * 0.065))
+
+
