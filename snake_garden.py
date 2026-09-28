@@ -599,3 +599,54 @@ class Snake:
                                int(CELL * 0.065))
 
 
+# --------------------------------------------------------------------------- #
+#  Game
+# --------------------------------------------------------------------------- #
+
+STATE_START = "start"
+STATE_PLAYING = "playing"
+STATE_PAUSED = "paused"
+STATE_OVER = "over"
+
+
+class Game:
+    def __init__(self):
+        os.environ.setdefault("SDL_VIDEO_CENTERED", "1")
+        pygame.init()
+        pygame.display.set_caption("Snake & Garden")
+        self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
+        self.clock = pygame.time.Clock()
+
+        self.font_big = pygame.font.SysFont("Helvetica Neue,Helvetica,Arial", 46, bold=True)
+        self.font_mid = pygame.font.SysFont("Helvetica Neue,Helvetica,Arial", 26, bold=True)
+        self.font_small = pygame.font.SysFont("Helvetica Neue,Helvetica,Arial", 18)
+
+        self.best = 0
+        self.state = STATE_START
+        self.garden = Garden()
+        self.snake = Snake()
+        self.apple = (0, 0)
+        self.score = 0
+        self.move_acc = 0.0
+        self._spawn_apple()
+
+    # -- lifecycle ----------------------------------------------------------- #
+
+    def new_game(self):
+        self.snake = Snake()
+        self.garden = Garden()          # garden regrows from morning each run
+        self.score = 0
+        self.move_acc = 0.0
+        self._spawn_apple()
+        self.state = STATE_PLAYING
+
+    def _spawn_apple(self):
+        occupied = set(self.snake.body)
+        free = [(x, y) for x in range(GRID_COLS) for y in range(GRID_ROWS)
+                if (x, y) not in occupied]
+        self.apple = random.choice(free) if free else (0, 0)
+
+    def _move_interval_ms(self):
+        return max(MOVE_MS_MIN, MOVE_MS_BASE - self.score * MOVE_MS_PER_APPLE)
+
+    # -- main loop ----------------------------------------------------------- #
