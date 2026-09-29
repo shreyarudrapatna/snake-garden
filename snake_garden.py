@@ -650,3 +650,50 @@ class Game:
         return max(MOVE_MS_MIN, MOVE_MS_BASE - self.score * MOVE_MS_PER_APPLE)
 
     # -- main loop ----------------------------------------------------------- #
+
+    def run(self, selftest_frames=0):
+        frame = 0
+        running = True
+        while running:
+            dt = self.clock.tick(FPS) / 1000.0
+            dt = min(dt, 0.05)          # guard against huge steps after a stall
+
+            running = self._handle_events()
+
+            # In self-test mode, drive the snake automatically so every code
+            # path (eating, growing, theme changes, game over) gets exercised.
+            if selftest_frames:
+                self._selftest_drive(frame)
+
+            self.garden.update(dt)
+
+            if self.state == STATE_PLAYING:
+                self.move_acc += dt * 1000.0
+                interval = self._move_interval_ms()
+                while self.move_acc >= interval:
+                    self.move_acc -= interval
+                    self._tick_snake()
+                    if self.state != STATE_PLAYING:
+                        break
+
+            self._draw()
+            pygame.display.flip()
+
+            frame += 1
+            if selftest_frames and frame >= selftest_frames:
+                running = False
+
+        pygame.quit()
+
+    def _tick_snake(self):
+        ate = self.snake.step(self.apple)
+        if not self.snake.alive:
+            self.best = max(self.best, self.score)
+            self.state = STATE_OVER
+            return
+        if ate:
+            self.score += 1
+            self.garden.on_apple(self.score)
+            self._spawn_apple()
+
+    # -- input --------------------------------------------------------------- #
