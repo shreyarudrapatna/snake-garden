@@ -725,3 +725,55 @@ class Game:
                     self.state = STATE_PLAYING
         return True
 
+    def _selftest_drive(self, frame):
+        if self.state in (STATE_START, STATE_OVER):
+            self.new_game()
+        # Make the apple appear right in front of the head so the snake keeps
+        # eating, which drives the garden's growth logic.
+        if frame % 6 == 0 and self.state == STATE_PLAYING:
+            hx, hy = self.snake.head()
+            nx, ny = hx + self.snake.dir[0], hy + self.snake.dir[1]
+            if 0 <= nx < GRID_COLS and 0 <= ny < GRID_ROWS:
+                self.apple = (nx, ny)
+        if frame % 23 == 0:
+            self.snake.turn(random.choice([UP, DOWN, LEFT, RIGHT]))
+
+    # -- rendering ----------------------------------------------------------- #
+
+    def _draw(self):
+        self.garden.draw(self.screen)
+        self._draw_board()
+        self.snake.draw(self.screen)
+        self._draw_apple()
+        self._draw_hud()
+
+        if self.state == STATE_START:
+            self._overlay_start()
+        elif self.state == STATE_PAUSED:
+            self._overlay_center("Paused", "Press  P  to resume")
+        elif self.state == STATE_OVER:
+            self._overlay_over()
+
+    def _draw_board(self):
+        for gy in range(GRID_ROWS):
+            for gx in range(GRID_COLS):
+                col = BOARD_LIGHT if (gx + gy) % 2 == 0 else BOARD_DARK
+                pygame.draw.rect(self.screen, col,
+                                 (gx * CELL, BOARD_TOP + gy * CELL, CELL, CELL))
+        pygame.draw.line(self.screen, BOARD_EDGE, (0, BOARD_TOP), (WIDTH, BOARD_TOP), 3)
+
+    def _draw_apple(self):
+        gx, gy = self.apple
+        cx = gx * CELL + CELL // 2
+        cy = BOARD_TOP + gy * CELL + CELL // 2
+        pulse = 1.0 + 0.06 * math.sin(self.garden.t * 4.0)
+        r = int(CELL * 0.36 * pulse)
+        pygame.draw.circle(self.screen, APPLE_DARK, (cx, cy + 2), r)
+        pygame.draw.circle(self.screen, APPLE_RED, (cx, cy), r)
+        pygame.draw.circle(self.screen, (255, 150, 150), (cx - r // 3, cy - r // 3),
+                           max(2, r // 4))
+        pygame.draw.line(self.screen, APPLE_STEM, (cx, cy - r), (cx + 2, cy - r - 6), 2)
+        leaf = pygame.Rect(0, 0, 10, 6)
+        leaf.center = (cx + 7, cy - r - 4)
+        pygame.draw.ellipse(self.screen, APPLE_LEAF, leaf)
+
