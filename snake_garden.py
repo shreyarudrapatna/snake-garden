@@ -697,3 +697,31 @@ class Game:
             self._spawn_apple()
 
     # -- input --------------------------------------------------------------- #
+
+    def _handle_events(self):
+        for e in pygame.event.get():
+            if e.type == pygame.QUIT:
+                return False
+            if e.type != pygame.KEYDOWN:
+                continue
+            k = e.key
+            if k == pygame.K_ESCAPE:
+                return False
+            if k in (pygame.K_UP, pygame.K_w):
+                self.snake.turn(UP)
+            elif k in (pygame.K_DOWN, pygame.K_s):
+                self.snake.turn(DOWN)
+            elif k in (pygame.K_LEFT, pygame.K_a):
+                self.snake.turn(LEFT)
+            elif k in (pygame.K_RIGHT, pygame.K_d):
+                self.snake.turn(RIGHT)
+            elif k in (pygame.K_SPACE, pygame.K_RETURN):
+                if self.state in (STATE_START, STATE_OVER):
+                    self.new_game()
+            elif k == pygame.K_p:
+                if self.state == STATE_PLAYING:
+                    self.state = STATE_PAUSED
+                elif self.state == STATE_PAUSED:
+                    self.state = STATE_PLAYING
+        return True
+
