@@ -840,3 +840,22 @@ class Game:
                    center=(cx, HEIGHT // 2 + 70))
 
 
+# --------------------------------------------------------------------------- #
+#  Entry point
+# --------------------------------------------------------------------------- #
+
+
+def main():
+    selftest = os.environ.get("SNAKE_SELFTEST")
+    if selftest:
+        os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+        os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+        game = Game()
+        game.run(selftest_frames=int(selftest))
+        print("self-test OK")
+        return
+    Game().run()
+
+
+if __name__ == "__main__":
+    main()
