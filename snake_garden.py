@@ -777,3 +777,66 @@ class Game:
         leaf.center = (cx + 7, cy - r - 4)
         pygame.draw.ellipse(self.screen, APPLE_LEAF, leaf)
 
+    def _text(self, text, font, color, center=None, topleft=None, shadow=True):
+        if shadow:
+            sh = font.render(text, True, (0, 0, 0))
+            sh.set_alpha(110)
+            if center:
+                r = sh.get_rect(center=(center[0] + 2, center[1] + 2))
+            else:
+                r = sh.get_rect(topleft=(topleft[0] + 2, topleft[1] + 2))
+            self.screen.blit(sh, r)
+        img = font.render(text, True, color)
+        r = img.get_rect(center=center) if center else img.get_rect(topleft=topleft)
+        self.screen.blit(img, r)
+
+    def _draw_hud(self):
+        self._text(f"Score  {self.score}", self.font_mid, (255, 255, 255),
+                   topleft=(12, 8))
+        self._text(f"Best  {self.best}", self.font_small, (255, 255, 255),
+                   topleft=(14, 40))
+
+    def _dim(self, alpha=150):
+        overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+        overlay.fill((10, 14, 22, alpha))
+        self.screen.blit(overlay, (0, 0))
+
+    def _overlay_center(self, title, subtitle):
+        self._dim(120)
+        self._text(title, self.font_big, (255, 255, 255),
+                   center=(WIDTH // 2, HEIGHT // 2 - 16))
+        self._text(subtitle, self.font_mid, (230, 235, 245),
+                   center=(WIDTH // 2, HEIGHT // 2 + 28))
+
+    def _overlay_start(self):
+        self._dim(120)
+        cx = WIDTH // 2
+        self._text("Snake & Garden", self.font_big, (255, 255, 255),
+                   center=(cx, HEIGHT // 2 - 70))
+        lines = [
+            "Eat apples to grow the snake",
+            "and watch the garden bloom.",
+            "",
+            "Arrow keys / WASD  to steer",
+            "P  to pause",
+        ]
+        y = HEIGHT // 2 - 14
+        for ln in lines:
+            self._text(ln, self.font_small, (235, 238, 246), center=(cx, y))
+            y += 26
+        self._text("Press  SPACE  to play", self.font_mid, (255, 235, 130),
+                   center=(cx, y + 16))
+
+    def _overlay_over(self):
+        self._dim(150)
+        cx = WIDTH // 2
+        self._text("Game Over", self.font_big, (255, 120, 120),
+                   center=(cx, HEIGHT // 2 - 56))
+        self._text(f"You ate {self.score} apple{'s' if self.score != 1 else ''}",
+                   self.font_mid, (255, 255, 255), center=(cx, HEIGHT // 2))
+        self._text(f"Best  {self.best}", self.font_small, (220, 225, 235),
+                   center=(cx, HEIGHT // 2 + 30))
+        self._text("Press  SPACE  to play again", self.font_mid, (255, 235, 130),
+                   center=(cx, HEIGHT // 2 + 70))
+
+
